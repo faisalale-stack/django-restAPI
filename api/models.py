@@ -20,7 +20,7 @@ class Product(models.Model):
 		return self.in_stock > 0
 
 	def __str__(self):
-		return slef.name
+		return self.name
 
 class Order(models.Model):
 	class StatusChoices(models.TextChoices):
