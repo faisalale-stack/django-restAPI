@@ -8,13 +8,19 @@ from rest_framework import generics
 
 
 class ProductListAPIView(generics.ListAPIView): 
-	queryset = Product.objects.all()
+	queryset = Product.objects.filter(stock__gt=0)
 	serializer_class = ProductSerializer
 
 class ProductDetailAPIView(generics.RetrieveAPIView):
     queryset = Product.objects.all()
     serializer_class = ProductSerializer
     lookup_url_kwarg = 'product_id'
+
+
+class OrderListAPIView(generics.ListAPIView):
+    queryset = Order.objects.prefetch_related('items__product')
+    serializer_class = OrderSerializer
+
 
 
 @api_view(['GET'])

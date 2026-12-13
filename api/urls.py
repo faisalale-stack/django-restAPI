@@ -10,5 +10,5 @@ urlpatterns = [
     #path('products/<int:pk>/',views.product_detail),
 
     path('products/info/',views.product_info),
-    path('orders/',views.order_list),
+    path('orders/',views.OrderListAPIView.as_view()),  
 ]
