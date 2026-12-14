@@ -3,8 +3,7 @@ from . import views
 
 urlpatterns = [
 
-    path('products/',views.ProductListAPIView.as_view()),
-    #path('products/',views.product_list),
+    path('products/',views.ProductListCreateAPIView.as_view()),
 
     path('products/<int:product_id>/', views.ProductDetailAPIView.as_view()),
 
