@@ -11,7 +11,7 @@ from rest_framework.permissions import (
     AllowAny
 )
 from rest_framework.views import APIView
-from api.filter import ProductFilter
+from api.filters import ProductFilter,InStockFilterBackend
 from rest_framework import filters
 from django_filters.rest_framework import DjangoFilterBackend
 
@@ -26,6 +26,7 @@ class ProductListCreateAPIView(generics.ListCreateAPIView):
     DjangoFilterBackend,
     filters.SearchFilter,
     filters.OrderingFilter,
+    InStockFilterBackend
     ]
     search_fields = ['=name','description']
     ordering_fields = ['name','price','stock']
