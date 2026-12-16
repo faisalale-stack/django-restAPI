@@ -1,5 +1,6 @@
 from django.db.models import Max
 from django.shortcuts import get_object_or_404
+from rest_framework.decorators import action
 from api.serializers import ProductSerializer,OrderSerializer,ProductInfoSerializer
 from api.models import Product,Order,OrderItem
 from rest_framework.response import Response
@@ -12,7 +13,7 @@ from rest_framework.permissions import (
 )
 from rest_framework.views import APIView
 from rest_framework import viewsets
-from api.filters import ProductFilter,InStockFilterBackend
+from api.filters import ProductFilter,InStockFilterBackend,OrderFilter
 from rest_framework import filters
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.pagination import PageNumberPagination, LimitOffsetPagination
@@ -57,7 +58,17 @@ class OrderViewSet(viewsets.ModelViewSet):
     queryset = Order.objects.prefetch_related('items__product')
     serializer_class = OrderSerializer
     permission_classes = [AllowAny]
-   
+    pagination_class = None
+    filterset_class = OrderFilter
+    filter_backends = [DjangoFilterBackend]
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        if not self.request.user.is_staff:
+            qs = qs.filter(user=self.request.user)
+            return qs
+        
+
     
 class ProductInfoAPIView(APIView):
 
