@@ -1,8 +1,10 @@
 from django.db.models import Max
+from django.utils.decorators import method_decorator
+from django.views.decorators.cache import cache_page
 from django.shortcuts import get_object_or_404
 from rest_framework.decorators import action
-from api.serializers import ProductSerializer,OrderSerializer,ProductInfoSerializer,OrderCreateSerializer
-from api.models import Product,Order,OrderItem
+from api.serializers import ProductSerializer,OrderSerializer,ProductInfoSerializer,OrderCreateSerializer,UserSerializer
+from api.models import Product,Order,OrderItem,User
 from rest_framework.response import Response
 from rest_framework.decorators import api_view
 from rest_framework import generics
@@ -40,6 +42,8 @@ class ProductListCreateAPIView(generics.ListCreateAPIView):
     pagination_class.page_size_query_param = 'size'
     pagination_class.max_page_size = 8
 
+    
+    
 
     def get_permissions(self):
         self.permission_classes = [AllowAny]
@@ -68,7 +72,7 @@ class OrderViewSet(viewsets.ModelViewSet):
 
     def get_serializer_class(self):
         # can also check if POST: if self.request.method == 'POST'
-        if self.action == 'create':
+        if self.action == 'create' or self.action=='update':
             return OrderCreateSerializer
         return super().get_serializer_class()
 
@@ -91,44 +95,7 @@ class ProductInfoAPIView(APIView):
 		})
 		return Response(serializer.data)
 
-
-
-
-
-
-
-
-
-
-
-
-
-@api_view(['GET'])
-def product_list(request):
-	products = Product.objects.all()
-	serializer = ProductSerializer(products,many=True)
-	return Response(serializer.data)
-
-@api_view(['GET'])
-def product_detail(request, pk):
-    product = get_object_or_404(Product, id=pk)
-    serializer = ProductSerializer(product)
-    return Response(serializer.data)
-
-@api_view(['GET'])
-def order_list(request):
-	orders = Order.objects.prefetch_related('items__product')
-	serializer = OrderSerializer(orders,many=True)
-	return Response(serializer.data)
-
-
-@api_view(['GET'])
-def product_info(request):
-	products = Product.objects.all()
-	serializer = ProductInfoSerializer({
-		'products':products,
-		'count': len(products),
-		'max_price': products.aggregate(max_price=Max('price'))['max_price']
-	})
-	return Response(serializer.data)
-
+class UserListView(generics.ListAPIView):
+    queryset = User.objects.all()
+    serializer_class = UserSerializer
+    pagination_class = None

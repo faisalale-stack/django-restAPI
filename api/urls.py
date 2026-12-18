@@ -10,6 +10,8 @@ urlpatterns = [
 
     path('products/info/',views.ProductInfoAPIView.as_view()),
 
+    path('users/',views.UserListView.as_view()),
+
 ]
 
 router = DefaultRouter()

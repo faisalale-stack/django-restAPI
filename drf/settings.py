@@ -30,11 +30,15 @@ INSTALLED_APPS = [
     "rest_framework",
     'silk',
     'django_filters',
+    "rest_framework.authtoken",
+    "djoser",
+    'corsheaders',
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    "corsheaders.middleware.CorsMiddleware",
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -44,6 +48,9 @@ MIDDLEWARE = [
     
 ]
 
+CORS_ALLOWED_ORIGINS =[
+    "http://localhost:5173",
+]
 ROOT_URLCONF = 'drf.urls'
 
 
@@ -129,5 +136,15 @@ REST_FRAMEWORK = {
     
     'DEFAULT_FILTER_BACKENDS': ['django_filters.rest_framework.DjangoFilterBackend'],
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.LimitOffsetPagination',
-    'PAGE_SIZE': 5
+    'PAGE_SIZE': 5,
+
+    'DEFAULT_THROTTLE_CLASSES': [
+        'rest_framework.throttling.AnonRateThrottle',
+    ],
+
+    'DEFAULT_THROTTLE_RATES': {
+        'anon': '2/minute',
+       
+    },
+
 }

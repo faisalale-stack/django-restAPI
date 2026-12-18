@@ -1,5 +1,12 @@
+from django.db import transaction
 from rest_framework import serializers 
-from .models import Product,Order,OrderItem
+from .models import Product,Order,OrderItem,User
+
+
+class UserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = '__all__'
 
 
 class ProductSerializer(serializers.ModelSerializer):
@@ -42,12 +49,28 @@ class OrderCreateSerializer(serializers.ModelSerializer):
 	order_id = serializers.UUIDField(read_only=True)		
 	items = OrderItemCreateSerializer(many=True)
 
+	def update(self,instance,validation_data):
+		orderitem_data = validation_data.pop('items')
+
+		with transaction.atomic():
+			instance = super().update(instance,validated_date)
+
+			if orderitem_data is not None:
+				instance.items.all().delete()
+
+				for item in orderitem_data:
+					OrderItem.objects.create(order=instance, **item)
+
+		return instance
+		
 	def create(self,validation_data):
 		orderitem_data = validation_data.pop('items')
-		order = Order.objects.create(**validated_date)
 
-		for item in orderitem_data:
-			OrderItem.objects.create(order=order, **item)
+		with transaction.atomic():
+			order = Order.objects.create(**validated_date)
+
+			for item in orderitem_data:
+				OrderItem.objects.create(order=order, **item)
 
 		return order
 
@@ -59,7 +82,7 @@ class OrderCreateSerializer(serializers.ModelSerializer):
 			'status',
 			'items',		
 		)
-		
+
 		extra_kwargs = {
             'user': {'read_only': True}
         }
